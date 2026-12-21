@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 from mcp import ClientSession, StdioServerParameters
@@ -115,7 +115,8 @@ def check_clients(folder, exe, native, live):
 
 
 def fetch(url):
-    with urlopen(url, timeout=45) as response:
+    agent = f"pcbkit-kicad-install-check/{VERSION} (+{MANIFEST['websiteUrl']})"
+    with urlopen(Request(url, headers={"User-Agent": agent}), timeout=45) as response:
         return response.read()
 
 
