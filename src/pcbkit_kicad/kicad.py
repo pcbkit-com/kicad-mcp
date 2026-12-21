@@ -173,11 +173,18 @@ def report(path: Path) -> dict:
     if path.suffix == SCH:
         args = ["sch", "erc"]
     else:
-        args = ["pcb", "drc", "--refill-zones"]
+        args = ["pcb", "drc"]
+        # KiCad 9 only checks the zone fills saved in the board file.
+        # Its DRC subcommand also returns an error for --help without a board.
+        major = run("version").split(".", 1)[0]
+        if major.isdigit() and int(major) >= 10:
+            args.append("--refill-zones")
         if path.with_suffix(SCH).exists():
             args.append("--schematic-parity")
     data = json.loads(export(path, *args, "--format", "json", "--severity-all"))
     expected = ["sheets"] if path.suffix == SCH else ["violations", "unconnected_items"]
     if not data.get("kicad_version") or not all(isinstance(data.get(k), list) for k in expected):
         raise ValueError("Unsupported KiCad check report")
+    if path.suffix == PCB:
+        data["zones_refilled"] = "--refill-zones" in args
     return data

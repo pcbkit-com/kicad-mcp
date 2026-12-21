@@ -50,6 +50,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/release:ro" --entrypoint python pcbkit-kicad:test \
             /release/scripts/smoke.py ${{ inputs.public && '--public' || '' }} --dist /release/dist/downloads
+      - name: Exercise the read-only tools and reversible edits on temporary examples
+        run: docker run --rm -v "$PWD:/release:ro" --entrypoint python pcbkit-kicad:test /release/scripts/live_session.py
   windows:
     needs: package
     runs-on: windows-2025
@@ -86,3 +88,7 @@ jobs:
           uv run --frozen pcbkit-kicad demo
           if ($LASTEXITCODE -ne 0) { throw 'KiCad demo failed' }
           uv run --frozen python scripts/smoke.py ${{ inputs.public && '--public' || '' }} --dist dist/downloads
+      - name: Exercise the read-only tools and reversible edits on temporary examples
+        env:
+          PYTHONUTF8: "1"
+        run: uv run --frozen python scripts/live_session.py

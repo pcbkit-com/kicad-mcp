@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [released]
   workflow_dispatch:
     inputs:
       live_site:
@@ -23,6 +25,8 @@ permissions:
 
 jobs:
   package:
+    outputs:
+      check_live: ${{ steps.published.outputs.check_live }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +38,23 @@ jobs:
       - run: uv run --frozen ruff format --check
       - run: uv run --frozen pytest -q -rs
       - run: python3 scripts/assets.py
+      - name: Compare all downloads with the latest stable GitHub release
+        id: published
+        if: github.event_name != 'pull_request'
+        env:
+          PUBLISHED: ${{ inputs.published || github.event_name == 'release' || github.event_name == 'schedule' }}
+        shell: bash
+        run: |
+          if [[ "$PUBLISHED" != true && "$(jq -r .channel clients.json)" != registry ]]; then
+            echo "Testing a staged wheel before publication"
+            exit 0
+          fi
+          echo "check_live=true" >> "$GITHUB_OUTPUT"
+          base=https://github.com/pcbkit-com/kicad-mcp/releases/latest/download
+          for file in dist/downloads/*; do
+            echo "Checking ${file##*/}"
+            curl -fsSL --retry 3 --max-time 60 "$base/${file##*/}" | cmp "$file" -
+          done
       - run: npx --yes @anthropic-ai/mcpb@2.1.2 validate desktop/manifest.json
       - run: uv run --frozen python scripts/bundle.py
       - uses: actions/upload-artifact@v4
@@ -114,7 +135,7 @@ jobs:
         shell: bash
         env:
           LIVE_SITE: ${{ inputs.live_site }}
-          PUBLISHED: ${{ inputs.published || github.event_name == 'schedule' }}
+          PUBLISHED: ${{ needs.package.outputs.check_live == 'true' }}
           PYTHONUTF8: "1"
         run: |
           uv sync --frozen --python "${{ matrix.python }}"

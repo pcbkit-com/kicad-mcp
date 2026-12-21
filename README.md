@@ -19,9 +19,9 @@ pcbkit-kicad doctor
 pcbkit-kicad demo
 ```
 
-The first command also upgrades a previous pinned or direct wheel install. Close running MCP clients before updating, then reopen them. Existing registrations that use `pcbkit-kicad` keep working. For reproducible CI, use `uv tool install pcbkit-kicad==0.1.2`. For a one-off trial, use `uvx pcbkit-kicad@0.1.2 demo`. A Git commit does not update a local installation.
+The first command also upgrades a previous pinned or direct wheel install. Close running MCP clients before updating, then reopen them. Existing registrations that use `pcbkit-kicad` keep working. For reproducible CI, use `uv tool install pcbkit-kicad==0.1.3`. For a one-off trial, use `uvx pcbkit-kicad@0.1.3 demo`. A Git commit does not update a local installation.
 
-From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.2-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
+From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.3-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
 
 The `pcbkit` command is reserved for the separate ESP32 firmware runner.
 
@@ -58,6 +58,8 @@ pcbkit-kicad review clearance.kicad_pro
 ```
 
 Each review command above also has an MCP tool with the prefix `kicad_`. Inspect without a query to list components, with a reference to list its exported pins, or with a net name or pin to see its endpoints. Review, inspect and compare accept `--offset` and `--limit` (1–200). Review counts include every page. Warnings, excluded violations, ignored rules and heuristic advisories are separate. Review the project file for both ERC and DRC, the board for DRC and parity with a same-name schematic, or the schematic for ERC and connectivity. Zones are refilled on a copy. Existing project rules are preserved.
+
+When supported, board review refills zones on a temporary copy. KiCad 9 uses the saved fills and reports `zones_refilled: false` with a warning. Refill zones and save the board in KiCad before relying on that DRC report.
 
 Use `verify` with physical pin numbers and exact KiCad net names, including sheet prefixes. For example, pass `{"expected":{"U1.5":"/SDA","U2.8":"@U1.2"}}` along with the file to test a firmware assumption and a same-net constraint. Unknown and unconnected pins fail. The tool does not parse source code or infer what a circuit should do. Compare two saved checkouts by reference and pin number. Annotations and net renames count as changes. Geometry is outside the comparison.
 

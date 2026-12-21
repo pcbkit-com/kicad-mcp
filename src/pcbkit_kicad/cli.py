@@ -66,6 +66,8 @@ def main():
             exe = Path(sys.argv[0])
             if os.name == "nt":
                 exe = exe.with_suffix(".exe")
+            if os.path.dirname(sys.argv[0]):
+                exe = Path(os.path.abspath(exe))
             if not exe.is_absolute() or not exe.is_file():
                 found = shutil.which("pcbkit-kicad")
                 if not found:

@@ -11,10 +11,10 @@ or try it without a permanent installation.
 uv tool install --upgrade pcbkit-kicad
 pcbkit-kicad --version
 pcbkit-kicad doctor
-uvx pcbkit-kicad@0.1.2 demo
+uvx pcbkit-kicad@0.1.3 demo
 ```
 
-[Python package](https://pypi.org/project/pcbkit-kicad/0.1.2/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
+[Python package](https://pypi.org/project/pcbkit-kicad/0.1.3/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
 
 ## Claims we can demonstrate
 
@@ -59,9 +59,27 @@ Use `--native` with the smoke script when all three CLIs are installed. Use
 `--without-kicad` to limit the checks to installation and offline functionality.
 When the channel in clients.json is `registry`, CI also checks the live PyPI
 wheel and the official MCP Registry record, installs from PyPI and starts a
-session with uvx. Use the manual published workflow to check the public HTTPS
-downloads too. The source ZIP defaults to a local wheel check so its checksum
+session with uvx. The source ZIP defaults to a local wheel check so its checksum
 stays the same after publication. Pass `--registry` to check both paths.
+
+A push to main runs tests. The site, PyPI and the MCP Registry have separate
+publication steps. For development use the `wheel` channel and bump the
+version for changed release contents. When all three destinations are live,
+attach the six files from `dist/downloads/` to the matching stable GitHub
+release and mark it latest. Keep the desktop bundle on a separate prerelease.
+
+Stable releases, scheduled runs, manual **published** checks and pushes to
+main on the `registry` channel compare all six downloads byte for byte with
+the latest stable GitHub release. They also test the website and PyPI
+installations on all three operating systems.
+
+With KiCad installed, run `uv run python scripts/live_session.py` after
+building the downloads. [Live KiCad checks](.github/workflows/live-kicad.yml)
+run this on Windows and Linux. It launches the built wheel through uvx and
+exercises all nine read-only tools. A separate session enables edits only
+inside a temporary example directory, checks the proof PDFs, rejects a
+stale approval, verifies the repaired connection and checks that undo
+restores every byte.
 
 ## Desktop extension
 

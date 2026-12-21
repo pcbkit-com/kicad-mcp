@@ -74,6 +74,12 @@ def review(path: Path, offset: int, limit: int):
                 "advisories": graph.rail_findings(),
             }
     if board.exists():
-        output["drc"] = summarize(report(board), "drc", offset, limit)
-        output["drc"].update(schematic_parity=sch.exists(), zones_refilled=True)
+        data = report(board)
+        drc = summarize(data, "drc", offset, limit)
+        drc.update(schematic_parity=sch.exists(), zones_refilled=data["zones_refilled"])
+        if not drc["zones_refilled"]:
+            drc["zone_warning"] = (
+                "DRC used saved zone fills. Refill zones in KiCad, save the board and rerun the check."
+            )
+        output["drc"] = drc
     return output
