@@ -175,7 +175,9 @@ def report(path: Path) -> dict:
     else:
         args = ["pcb", "drc"]
         # KiCad 9 only checks the zone fills saved in the board file.
-        if "--refill-zones" in run("pcb", "drc", "--help"):
+        # Its DRC subcommand also returns an error for --help without a board.
+        major = run("version").split(".", 1)[0]
+        if major.isdigit() and int(major) >= 10:
             args.append("--refill-zones")
         if path.with_suffix(SCH).exists():
             args.append("--schematic-parity")

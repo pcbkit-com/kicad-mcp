@@ -225,18 +225,17 @@ def test_board_review_uses_supported_zone_flags(tmp_path, monkeypatch, refill):
 
     board = tmp_path / "test.kicad_pcb"
     board.touch()
-    help_text = "pcb drc [--format FORMAT]" + (" [--refill-zones]" if refill else "")
 
-    def help_command(*args):
-        assert args == ("pcb", "drc", "--help")
-        return help_text
+    def version(*args):
+        assert args == ("version",)
+        return "10.0.3" if refill else "9.0.2"
 
     def export(path, *args):
         assert path == board and args[:2] == ("pcb", "drc")
         assert ("--refill-zones" in args) == refill
         return b'{"kicad_version":"test","violations":[],"unconnected_items":[]}'
 
-    monkeypatch.setattr(kicad, "run", help_command)
+    monkeypatch.setattr(kicad, "run", version)
     monkeypatch.setattr(kicad, "export", export)
     drc = review(board, 0, 10)["drc"]
     assert drc["zones_refilled"] is refill
