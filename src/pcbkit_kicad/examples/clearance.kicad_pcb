@@ -1,0 +1,181 @@
+(kicad_pcb
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(general
+		(thickness 1.6)
+		(legacy_teardrops no)
+	)
+	(paper "A4")
+	(layers
+		(0 "F.Cu" signal)
+		(2 "B.Cu" signal)
+		(1 "F.Mask" user)
+		(25 "Edge.Cuts" user)
+		(31 "F.CrtYd" user)
+		(35 "F.Fab" user)
+	)
+	(setup
+		(pad_to_mask_clearance 0)
+	)
+	(net 0 "")
+	(net 1 "A")
+	(net 2 "B")
+	(gr_rect
+		(start 100 100)
+		(end 120 110)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "Edge.Cuts")
+		(uuid "00000000-0000-4000-8000-000000000001")
+	)
+	(footprint "TP_1mm"
+		(layer "F.Cu")
+		(uuid "00000000-0000-4000-8000-000000000110")
+		(at 105 104.5)
+		(property "Reference" "TP1"
+			(at 0 -1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000111")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "TP"
+			(at 0 1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000112")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(fp_rect
+			(start -0.75 -0.75)
+			(end 0.75 0.75)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "00000000-0000-4000-8000-000000000114")
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "F.Cu" "F.Mask")
+			(net 1 "A")
+			(uuid "00000000-0000-4000-8000-000000000113")
+		)
+	)
+	(footprint "TP_1mm"
+		(layer "F.Cu")
+		(uuid "00000000-0000-4000-8000-000000000120")
+		(at 115 104.5)
+		(property "Reference" "TP2"
+			(at 0 -1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000121")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "TP"
+			(at 0 1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000122")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(fp_rect
+			(start -0.75 -0.75)
+			(end 0.75 0.75)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "00000000-0000-4000-8000-000000000124")
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "F.Cu" "F.Mask")
+			(net 1 "A")
+			(uuid "00000000-0000-4000-8000-000000000123")
+		)
+	)
+	(footprint "TP_1mm"
+		(layer "F.Cu")
+		(uuid "00000000-0000-4000-8000-000000000130")
+		(at 110 105.5)
+		(property "Reference" "TP3"
+			(at 0 -1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000131")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "TP"
+			(at 0 1.5 0)
+			(layer "F.Fab")
+			(uuid "00000000-0000-4000-8000-000000000132")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(fp_rect
+			(start -0.75 -0.75)
+			(end 0.75 0.75)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "00000000-0000-4000-8000-000000000134")
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1 1)
+			(layers "F.Cu" "F.Mask")
+			(net 2 "B")
+			(uuid "00000000-0000-4000-8000-000000000133")
+		)
+	)
+	(segment
+		(start 105 104.5)
+		(end 115 104.5)
+		(width 0.8)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "00000000-0000-4000-8000-000000000201")
+	)
+)

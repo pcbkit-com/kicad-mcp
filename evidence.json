@@ -1,0 +1,167 @@
+{
+  "kicad": "10.0.3",
+  "expectation": "The regulator U1.2 must feed U2.8",
+  "cases": {
+    "split": {
+      "erc": {
+        "power_pin_not_driven": 1
+      },
+      "connected": false,
+      "pins": {
+        "pin": "U2.8",
+        "expected": "@U1.2",
+        "expected_net": "/+3V3",
+        "actual_net": "/+3.3V",
+        "passed": false
+      },
+      "advisories": [
+        {
+          "kind": "possible_split_rail",
+          "net": "/+3.3V",
+          "inputs": [
+            "U2.8"
+          ],
+          "other_net": "/+3V3",
+          "outputs": [
+            "U1.2"
+          ],
+          "advice": "No component power output on this net. Verify the intended source or external feed before joining rails or adding PWR_FLAG."
+        }
+      ]
+    },
+    "flagged": {
+      "erc": {},
+      "connected": false,
+      "pins": {
+        "pin": "U2.8",
+        "expected": "@U1.2",
+        "expected_net": "/+3V3",
+        "actual_net": "/+3.3V",
+        "passed": false
+      },
+      "advisories": [
+        {
+          "kind": "possible_split_rail",
+          "net": "/+3.3V",
+          "inputs": [
+            "U2.8"
+          ],
+          "other_net": "/+3V3",
+          "outputs": [
+            "U1.2"
+          ],
+          "advice": "No component power output on this net. Verify the intended source or external feed before joining rails or adding PWR_FLAG."
+        }
+      ]
+    },
+    "restored": {
+      "erc": {},
+      "connected": true,
+      "pins": {
+        "pin": "U2.8",
+        "expected": "@U1.2",
+        "expected_net": "/+3V3",
+        "actual_net": "/+3V3",
+        "passed": true
+      },
+      "advisories": []
+    }
+  },
+  "label_change": {
+    "changes": {
+      "parts": [],
+      "pins": [
+        {
+          "id": "C1.1",
+          "before": {
+            "net": "/+3.3V",
+            "function": "",
+            "type": "passive"
+          },
+          "after": {
+            "net": "/+3V3",
+            "function": "",
+            "type": "passive"
+          }
+        },
+        {
+          "id": "U2.8",
+          "before": {
+            "net": "/+3.3V",
+            "function": "V+",
+            "type": "power_in"
+          },
+          "after": {
+            "net": "/+3V3",
+            "function": "V+",
+            "type": "power_in"
+          }
+        }
+      ]
+    },
+    "erc": {
+      "before": 1,
+      "after": 0,
+      "introduced": 0,
+      "resolved": 1,
+      "new_issues": []
+    },
+    "destination": [
+      "R1.1",
+      "U1.2"
+    ]
+  },
+  "value_change": {
+    "parts": [
+      {
+        "id": "R1",
+        "before": {
+          "value": "330",
+          "footprint": "",
+          "sheet": "/",
+          "symbol": "Device:R",
+          "dnp": false
+        },
+        "after": {
+          "value": "470",
+          "footprint": "",
+          "sheet": "/",
+          "symbol": "Device:R",
+          "dnp": false
+        }
+      }
+    ],
+    "pins": []
+  },
+  "clearance": {
+    "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)",
+    "items": [
+      {
+        "description": "Pad 1 [B] of TP3 on F.Cu",
+        "pos": {
+          "x": 110.0,
+          "y": 105.5
+        },
+        "uuid": "00000000-0000-4000-8000-000000000133"
+      },
+      {
+        "description": "Track [A] on F.Cu, length 10.0000 mm",
+        "pos": {
+          "x": 105.0,
+          "y": 104.5
+        },
+        "uuid": "00000000-0000-4000-8000-000000000201"
+      }
+    ],
+    "severity": "error",
+    "type": "clearance",
+    "section": "violations"
+  },
+  "sha256": {
+    "clearance.kicad_pcb": "3d5fc60b8e28354379afbc9f9f7ba9b0e4f87c6a5ebff04135801bf2366e87bc",
+    "clearance.kicad_pro": "2654a617738eb5376dc367dd7b78b8789507735a983d721afbb51dd3010774de",
+    "flagged.kicad_sch": "5dcb88cacb4e4db34ede00d0b3e6bfef8c4276dfb6f6e78c11fd432fe16ef468",
+    "restored.kicad_sch": "efc3769fe2048a01dac73a787bfa96c74d64b73aabcece22bb5b7aea9c9ee5e6",
+    "split.kicad_sch": "523af0b91694229507fa8bff27bedcd10c4ad73ecdf097e367bbb9c0528d0d4f"
+  }
+}

@@ -1,0 +1,37 @@
+[project]
+name = "pcbkit-kicad"
+version = "0.1.0"
+description = "Local KiCad design review, pin-level checks and verified schematic edits for MCP and the command line"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.30,<2"]
+keywords = ["kicad", "mcp", "pcb", "erc", "drc"]
+
+[project.urls]
+Homepage = "https://pcbkit.com/kicad-mcp/"
+Source = "https://github.com/pcbkit-com/kicad-mcp"
+Issues = "https://github.com/pcbkit-com/kicad-mcp/issues"
+"Browse code" = "https://pcbkit.com/kicad-mcp/source/"
+Documentation = "https://pcbkit.com/kicad-mcp/#setup"
+Examples = "https://pcbkit.com/notes/kicad-mcp-comparison/"
+
+[project.scripts]
+pcbkit-kicad = "pcbkit_kicad.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pcbkit_kicad"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110

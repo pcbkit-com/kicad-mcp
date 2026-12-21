@@ -1,0 +1,78 @@
+"""Default to stdio. All explicit commands return machine-readable JSON."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .tools import READ, WRITE, Tools, server
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="pcbkit-kicad", description="KiCad review tools. Defaults to the MCP stdio server."
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path.cwd(),
+        help="Trusted KiCad project directory (default current directory)",
+    )
+    parser.add_argument("--allow-write", action="store_true", help="Expose apply, undo and PDF proof")
+    cmds = parser.add_subparsers(dest="cmd")
+    for name in READ + WRITE:
+        fn = getattr(Tools, name)
+        sub = cmds.add_parser(name, help=fn.__doc__, description=fn.__doc__)
+        if name not in ("doctor", "projects", "explain", "compare", "demo"):
+            sub.add_argument("file")
+        if name in ("review", "inspect", "compare"):
+            sub.add_argument("--limit", type=int, default=25)
+            sub.add_argument("--offset", type=int, default=0)
+        if name == "compare":
+            sub.add_argument("before")
+            sub.add_argument("after")
+        if name == "inspect":
+            sub.add_argument("query", nargs="?", default="")
+        if name == "verify":
+            sub.add_argument("expected", nargs="+", metavar="REF.PIN=NET")
+        if name == "explain":
+            sub.add_argument("kind", choices=("erc", "drc"))
+            sub.add_argument("code")
+        if name in ("apply", "preview", "proof"):
+            sub.add_argument("kind", choices=("value", "footprint", "label"))
+            sub.add_argument("target")
+            sub.add_argument("replacement")
+        if name == "apply":
+            sub.add_argument("approval")
+        if name == "undo":
+            sub.add_argument("undo_id")
+    args = vars(parser.parse_args())
+    try:
+        tools = Tools(args.pop("root"), args.pop("allow_write"))
+        cmd = args.pop("cmd")
+        if cmd is None:
+            server(tools).run(transport="stdio")
+            return 0
+        if cmd == "verify":
+            pairs = args.pop("expected")
+            expected = dict(p.split("=", 1) for p in pairs if "=" in p)
+            if len(expected) != len(pairs):
+                raise ValueError("Supply distinct REF.PIN=NET or REF.PIN=@REF.PIN pairs")
+            args["expected"] = expected
+        result = getattr(tools, cmd)(**args)
+        print(json.dumps(result, indent=2))
+        if cmd == "verify" and not result["passed"]:
+            return 1
+        if cmd == "review":
+            if any(result.get(key, {}).get("total") for key in ("root_annotations", "bus_conflicts")):
+                return 1
+            if result.get("connectivity", {}).get("status") == "unavailable":
+                return 2
+            if any(result.get(kind, {}).get("counts", {}).get("error") for kind in ("erc", "drc")):
+                return 1
+        if cmd in ("preview", "proof") and not result.get("approval"):
+            return 1
+        return 0
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+        return 2

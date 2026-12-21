@@ -1,0 +1,14 @@
+{
+  "tools": "MCP tools and permissions",
+  "graph": "Pin checks and netlist comparison",
+  "edits": "Preview, backup and undo",
+  "kicad": "KiCad CLI and temporary copies",
+  "review": "ERC and DRC reports",
+  "schematic": "Schematic parsing and patches",
+  "cli": "Commands and exit codes",
+  "test_live": "Live KiCad examples",
+  "test_stdio": "MCP protocol tests",
+  "test_core": "Unit tests",
+  "test_release": "Publication checks",
+  "test_reference": "Reference regressions"
+}

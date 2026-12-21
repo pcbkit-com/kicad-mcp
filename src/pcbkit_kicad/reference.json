@@ -1,0 +1,1023 @@
+{
+  "erc/bus_definition_conflict": {
+    "summary": "Two sheet files define the same bus alias with different members. Delete or align the stale copy in Schematic Setup → Project → Bus Alias Definitions.",
+    "causes": [
+      "A reused or copied sheet file brought its own copy of the alias",
+      "The alias was added again from a different sheet"
+    ],
+    "actions": [
+      "Delete or align the duplicate in Bus Alias Definitions",
+      "Check the files directly when the panel is ambiguous"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/bus-definition-conflict/"
+  },
+  "erc/bus_entry_needed": {
+    "summary": "Appears only after importing an Eagle schematic: it marks wire-to-bus joins the importer couldn't convert. Fix the labels at each marked junction.",
+    "causes": [
+      "The imported Eagle schematic had wires joining buses directly"
+    ],
+    "actions": [
+      "Redraw each marked junction, then verify the net",
+      "Re-import if the markers are already gone"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/bus-entry-needed/"
+  },
+  "erc/bus_to_bus_conflict": {
+    "summary": "A bus crosses a sheet boundary with a different global bus label on each side and no members in common. Make the names agree or delete the extra label.",
+    "causes": [
+      "The same bus has a different global label on each side of a sheet boundary",
+      "Two genuinely unrelated buses are joined through a sheet pin"
+    ],
+    "actions": [
+      "Use one bus name on both sides of the boundary",
+      "Delete the redundant global label and let the sheet pin carry the bus"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/bus-to-bus-conflict/"
+  },
+  "erc/bus_to_net_conflict": {
+    "summary": "A bus and a single net are tied together: usually a sheet pin or label without bus syntax on a bus, or a bus-syntax label on a wire. Rename one side.",
+    "causes": [
+      "A sheet pin or hierarchical label on the bus is named like a single net",
+      "A bus-syntax label is placed on a plain wire",
+      "A single-net name lands on a bus line"
+    ],
+    "actions": [
+      "Redraw the line as the kind the name promises",
+      "Rename sheet pins and hierarchical labels with full bus syntax"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/bus-to-net-conflict/"
+  },
+  "erc/different_unit_footprint": {
+    "summary": "Units of one symbol carry different Footprint fields. Pick the right footprint and assign it once per reference, e.g. in Tools → Assign Footprints.",
+    "causes": [
+      "The units' Footprint fields drifted apart",
+      "Two different parts ended up sharing one reference",
+      "You are trying to give each unit its own package"
+    ],
+    "actions": [
+      "Assign one footprint to the whole part",
+      "Split the reference if they are really two parts"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/different-unit-footprint/"
+  },
+  "erc/different_unit_net": {
+    "summary": "One physical pin drawn in two units of a symbol sits on two different nets. Wire every drawn copy of the shared pin — usually a power pin — to one net.",
+    "causes": [
+      "A shared supply pin is wired in one unit and not the others",
+      "Two physical parts share one reference designator",
+      "A hand-made symbol reuses a pin number across units"
+    ],
+    "actions": [
+      "Wire every drawn copy of the shared pin to the same net",
+      "Fix duplicate reference designators first",
+      "Give each physical pin its own number in the symbol"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/different-unit-net/"
+  },
+  "erc/duplicate_pins": {
+    "summary": "One symbol has two pins with the same number on different nets. Same-numbered pins land on one footprint pad, so wire every drawn copy to the same net.",
+    "causes": [
+      "Only one copy of a stacked pin is wired",
+      "Two copies deliberately wired to different nets",
+      "An accidental duplicate number in a hand-edited symbol"
+    ],
+    "actions": [
+      "Wire every drawn copy of the pin to the same net",
+      "KiCad 10: declare the duplicates as jumpers",
+      "Renumber the pin that should never have been a duplicate"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/duplicate-pins/"
+  },
+  "erc/duplicate_reference": {
+    "summary": "Two symbols share one reference (two R5s). Usually from copy-pasting a block; fix by re-annotating. kicad-cli ERC never reports this check.",
+    "causes": [
+      "A copied block kept its reference designators",
+      "A reference was edited by hand into a collision",
+      "Two different parts were forced into one multi-unit reference"
+    ],
+    "actions": [
+      "Re-annotate the duplicated symbols",
+      "Rename one of the two symbols by hand"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/duplicate-reference/"
+  },
+  "erc/duplicate_sheet_names": {
+    "summary": "Two subsheets on the same parent sheet share a name; the comparison ignores case. Rename one in Sheet Properties. Sheet files may repeat, names may not.",
+    "causes": [
+      "A sheet was renamed by hand to a name its sibling already uses",
+      "The schematic was assembled outside the schematic editor"
+    ],
+    "actions": [
+      "Rename one of the two sheets",
+      "Rename from the hierarchy navigator when several collide"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/duplicate-sheet-names/"
+  },
+  "erc/endpoint_off_grid": {
+    "summary": "A pin or wire end is off the 50 mil connection grid, usually after an import or fine-grid editing. Select all, Align Items to Grid, re-run ERC.",
+    "causes": [
+      "The schematic was imported, or predates KiCad 8",
+      "It was drawn on a fine or metric grid",
+      "A library symbol has off-grid pins"
+    ],
+    "actions": [
+      "Select everything and run Align Items to Grid",
+      "Drag the flagged endpoint back onto the grid",
+      "Fix the pins in the symbol itself"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/endpoint-off-grid/"
+  },
+  "erc/extra_units": {
+    "summary": "A placed symbol claims unit C of a part whose library symbol defines fewer units — usually the library changed under you. kicad-cli ERC won't report it.",
+    "causes": [
+      "The library symbol was edited or replaced with fewer units"
+    ],
+    "actions": [
+      "Point the placement at a unit that exists",
+      "Restore the multi-unit library symbol"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/extra-units/"
+  },
+  "erc/field_name_whitespace": {
+    "summary": "A field's name (not its value) starts or ends with a space. Delete the stray space in Symbol Properties; fix the library symbol too or it comes back.",
+    "causes": [
+      "A space typed into the field Name cell",
+      "The field name ships with a library symbol"
+    ],
+    "actions": [
+      "Delete the stray space from the field's name",
+      "Fix the library symbol so it stays fixed",
+      "Sweep a large schematic in one pass"
+    ],
+    "versions": [
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/field-name-whitespace/"
+  },
+  "erc/footprint_filter": {
+    "summary": "Opt-in check: the Footprint field matches none of the symbol's footprint filter patterns. Usually the filter list is stale — widen it or re-assign.",
+    "causes": [
+      "The filter list doesn't cover a footprint you chose on purpose",
+      "The footprint really is wrong for the symbol",
+      "No footprint assigned yet"
+    ],
+    "actions": [
+      "Widen the symbol's footprint filters",
+      "Re-assign through the filtered list"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/footprint-filter/"
+  },
+  "erc/footprint_link_issues": {
+    "summary": "The symbol's Footprint field names a library or footprint your library table can't resolve. Fix the row in Preferences → Manage Footprint Libraries.",
+    "causes": [
+      "The footprint library isn't configured on this machine",
+      "You moved up a major KiCad version",
+      "The footprint was renamed or deleted in its library",
+      "The Footprint field has no library nickname"
+    ],
+    "actions": [
+      "Add or fix the library row in the footprint library table",
+      "Re-assign the footprint",
+      "Ship a project fp-lib-table for CI and other machines"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/footprint-link-issues/"
+  },
+  "erc/four_way_junction": {
+    "summary": "Four wire ends or pins meet at one point. Off by default; when enabled, fix by dragging one wire a grid step so the cross becomes two T junctions.",
+    "causes": [
+      "Two wires cross and connect at a single dotted junction",
+      "A wire tap lands on a point already shared by a pin and two wires",
+      "Stacked pins in one symbol, on KiCad 9.0.0–9.0.2"
+    ],
+    "actions": [
+      "Split the four-way into two three-way junctions",
+      "Make it a crossing instead, if the wires were never meant to join"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/four-way-junction/"
+  },
+  "erc/global_label_dangling": {
+    "summary": "KiCad 9 warns when a global label's net reaches no other pin. Usually the matching label elsewhere is missing or misspelled; make the names match.",
+    "causes": [
+      "The matching label at the other end is missing or spelled differently",
+      "The label is intentional — a named spare pin or future connection",
+      "The counterpart exists but its own segment connects to nothing"
+    ],
+    "actions": [
+      "Make the far-end label match exactly, or place the missing one",
+      "Delete the label if nothing should connect there"
+    ],
+    "versions": [
+      "9.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/global-label-dangling/"
+  },
+  "erc/ground_pin_not_ground": {
+    "summary": "KiCad 10 warning: a GND-named power pin sits on a non-ground net while another pin of the same symbol is grounded. Rewire the pin or rename the net.",
+    "causes": [
+      "The pin really is on the wrong net",
+      "A real ground net whose name KiCad doesn't recognize"
+    ],
+    "actions": [
+      "Reconnect the pin to the ground net",
+      "Rename an intentional second ground so KiCad recognizes it"
+    ],
+    "versions": [
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/ground-pin-not-ground/"
+  },
+  "erc/hier_label_mismatch": {
+    "summary": "A sheet pin and the hierarchical label inside the subsheet must have identical names, case included. Rename one side or run Sync Sheet Pins.",
+    "causes": [
+      "One side was renamed and the other wasn't",
+      "A label was added but its sheet pin never placed (or vice versa)",
+      "The label inside the sheet isn't hierarchical"
+    ],
+    "actions": [
+      "Run the Sync Sheet Pins tool on the offending sheet",
+      "Rename one side by hand",
+      "Import the missing sheet pins"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/hier-label-mismatch/"
+  },
+  "erc/isolated_pin_label": {
+    "summary": "This label's net reaches exactly one pin, so it connects nothing. Usually the matching label is missing or misspelled; fix the name or wire the other end.",
+    "causes": [
+      "The matching label is missing or spelled differently",
+      "A local label where a global or hierarchical one was intended",
+      "A deliberately named one-pin net"
+    ],
+    "actions": [
+      "Fix the name or connect the other end",
+      "Use a global label when the other end is on another sheet",
+      "Mark an intentional stub with a no-connect flag"
+    ],
+    "versions": [
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/isolated-pin-label/"
+  },
+  "erc/label_dangling": {
+    "summary": "The label's anchor point is not on a wire or pin, or its net reaches no pins. Move the label so its anchor square sits on the wire, then re-run ERC.",
+    "causes": [
+      "The label's anchor isn't actually touching the wire",
+      "The labeled wire reaches no pins",
+      "A local label was used where a global label was needed (KiCad 10)"
+    ],
+    "actions": [
+      "Move the label so its anchor square lands on the wire",
+      "Delete the stub or wire it to its destination",
+      "Replace the local label with a global or hierarchical label"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/label-dangling/"
+  },
+  "erc/label_multiple_wires": {
+    "summary": "The label anchor sits on a wire crossing, so it attaches to one wire chosen arbitrarily. Move it onto the wire it names, or junction the crossing.",
+    "causes": [
+      "The label was placed on the crossing point of two wires",
+      "A later wire was routed through an existing label's anchor"
+    ],
+    "actions": [
+      "Move the label onto a clear stretch of the wire it names",
+      "Add a junction if the two wires are supposed to connect"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/label-multiple-wires/"
+  },
+  "erc/lib_symbol_issues": {
+    "summary": "The symbol's library nickname isn't in your symbol library tables. Add the library under Preferences → Manage Symbol Libraries and re-run ERC.",
+    "causes": [
+      "The project came from another machine and its libraries didn't",
+      "You upgraded KiCad to a new major version",
+      "The library file moved or was renamed on disk",
+      "The symbol was renamed or deleted inside the library"
+    ],
+    "actions": [
+      "Add the library to a symbol library table",
+      "Fix the path in the row KiCad already has",
+      "Re-point the symbols to a library you still have"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/lib-symbol-issues/"
+  },
+  "erc/lib_symbol_mismatch": {
+    "summary": "The cached symbol in your schematic differs from the library version, usually because the library changed. Fix: Tools → Update Symbols from Library.",
+    "causes": [
+      "The library changed after the symbol was placed",
+      "The nickname resolves to a different library on this machine"
+    ],
+    "actions": [
+      "Update the cached copy from the library",
+      "Look at the difference before deciding",
+      "Point the nickname at the correct library"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/lib-symbol-mismatch/"
+  },
+  "erc/missing_bidi_pin": {
+    "summary": "A unit of this symbol with bidirectional pins was never placed. Place it under the same reference, or repair a reference split by reannotation.",
+    "causes": [
+      "An I/O section of the package was never placed",
+      "Reannotation or a hand-edited reference split the package"
+    ],
+    "actions": [
+      "Place the missing unit under the same reference",
+      "Give the split sections one reference again"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/missing-bidi-pin/"
+  },
+  "erc/missing_input_pin": {
+    "summary": "An unplaced unit of this symbol contains input pins, which float on the real chip. Place the unit and tie its inputs off, or fix a split reference.",
+    "causes": [
+      "A spare section was left off the schematic",
+      "A rename or reannotation split the package"
+    ],
+    "actions": [
+      "Place the missing unit and tie its inputs off",
+      "Reunite a split reference"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/missing-input-pin/"
+  },
+  "erc/missing_power_pin": {
+    "summary": "A multi-unit symbol's power unit was never placed, so its supply pins connect to nothing. Place the unit ERC names (LM324: unit E) and wire it.",
+    "causes": [
+      "The power unit was never placed",
+      "The power unit is placed, but under a different reference",
+      "The library symbol gained units"
+    ],
+    "actions": [
+      "Place the missing power unit and wire it",
+      "Reunite the references"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/missing-power-pin/"
+  },
+  "erc/missing_unit": {
+    "summary": "A multi-unit symbol has fewer placed units than its library entry defines. Place the missing unit under the same reference, then wire or tie it off.",
+    "causes": [
+      "Spare units were left unplaced",
+      "A unit is annotated into a different package",
+      "An updated library symbol defines units the schematic predates"
+    ],
+    "actions": [
+      "Place the unit the message names",
+      "Fix the reference on the stray unit"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/missing-unit/"
+  },
+  "erc/multiple_net_names": {
+    "summary": "Two different names sit on one net — usually a second label or a power symbol — and KiCad keeps only one. Delete the extra name or split the net.",
+    "causes": [
+      "A second label was added on purpose, as an alias",
+      "A labeled wire also carries a power symbol with a different name",
+      "Two nets got joined that were never meant to touch"
+    ],
+    "actions": [
+      "Delete the extra label",
+      "Make the label agree with the power symbol",
+      "Check whether this should be one net at all"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/multiple-net-names/"
+  },
+  "erc/net_not_bus_member": {
+    "summary": "The wire's net name isn't a member of the bus. Rename the label to a real member (D[0..7] expands to D0–D7, no zero padding) or fix the bus label.",
+    "causes": [
+      "The wire's label doesn't match any member",
+      "The bus itself has no label, or its label isn't bus syntax",
+      "A foreign net is routed into the bus on purpose"
+    ],
+    "actions": [
+      "Rename the net to an actual bus member",
+      "Give the bus a label that contains the members you use",
+      "Unfold members instead of wiring entries by hand"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/net-not-bus-member/"
+  },
+  "erc/no_connect_connected": {
+    "summary": "The net under a no-connect flag reaches more than one pin — usually a stale flag on a pin that got wired later. Delete the flag or the wire, not both.",
+    "causes": [
+      "The flag is stale",
+      "The flag was meant to say \"optional part\"",
+      "A label on the flagged stub joins the net elsewhere",
+      "Something is wired to a pin of electrical type Unconnected"
+    ],
+    "actions": [
+      "Delete the no-connect flag",
+      "Disconnect the pin and keep the flag",
+      "Stop wiring a pin typed Unconnected — or retype it"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/no-connect-connected/"
+  },
+  "erc/no_connect_dangling": {
+    "summary": "A no-connect flag sits on nothing — no pin, no label. Usually left behind after a symbol was moved or deleted. Delete it, or snap it onto the pin end.",
+    "causes": [
+      "The symbol moved or was deleted; its flags stayed",
+      "The flag never landed on the pin's connection point",
+      "You flagged an unused sheet pin through a wire stub in KiCad 9"
+    ],
+    "actions": [
+      "Delete the stray flag",
+      "Move the flag onto the pin end",
+      "In KiCad 9, flag the sheet pin itself"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/no-connect-dangling/"
+  },
+  "erc/pin_not_connected": {
+    "summary": "Every pin must join a net or carry a no-connect flag. Press Q to flag intentionally open pins; otherwise the wire is not landing on the pin end.",
+    "causes": [
+      "An unused pin with no no-connect flag",
+      "The wire does not actually land on the pin's connection point",
+      "A dangling sheet pin or a hierarchical label in the root sheet",
+      "A power symbol with nothing wired to it"
+    ],
+    "actions": [
+      "Put a no-connect flag on every intentionally open pin",
+      "Re-land the wire on the pin end",
+      "Wire or remove the dangling hierarchy item"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/pin-not-connected/"
+  },
+  "erc/pin_not_driven": {
+    "summary": "The net has an Input pin but no driver: no Output, Bidirectional, Tri-state, Power output, or Passive pin. Usually the net isn't reaching its real driver.",
+    "causes": [
+      "The net does not actually reach its driver",
+      "The driving pin's electrical type is wrong in the symbol",
+      "The line is driven by an open-collector or open-emitter pin"
+    ],
+    "actions": [
+      "Trace the net and reconnect it to its driver",
+      "Fix the pin's electrical type in the symbol",
+      "Put the pull-up on the same net as the open-collector line"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/pin-not-driven/"
+  },
+  "erc/pin_to_pin": {
+    "summary": "Two driver pins share one net — often a PWR_FLAG landing on a net a regulator already drives. Remove the extra driver or fix the symbol's pin type.",
+    "causes": [
+      "A PWR_FLAG or power symbol landed on a net that already has a driver",
+      "A symbol pin has the wrong electrical type",
+      "Two push-pull outputs are genuinely shorted"
+    ],
+    "actions": [
+      "Remove the extra driver from the net",
+      "Correct the pin's electrical type in the Symbol Editor",
+      "Exclude the violation, or edit the Pin Conflicts Map"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/pin-to-pin/"
+  },
+  "erc/power_pin_not_driven": {
+    "summary": "Every net with a power input pin must also contain a power output pin to drive it. Power symbols like +5V and GND are inputs, not drivers, so a net fed from a connector or battery trips this error until you add a PWR_FLAG.",
+    "causes": [
+      "The rail comes from off-schematic (connector, battery, test point)",
+      "The source symbol's output pin is not typed Power output",
+      "The rail is genuinely not connected to its source"
+    ],
+    "actions": [
+      "Add a PWR_FLAG to the net",
+      "Trace the net before flagging it",
+      "Fix the pin type in your own symbols"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/power-pin-not-driven/"
+  },
+  "erc/same_local_global_label": {
+    "summary": "A local label and a global label share the same name. On one sheet they connect; across sheets they silently don't. Make both global or rename one.",
+    "causes": [
+      "A local label was expected to reach a global net on another sheet",
+      "A generic name collides by accident",
+      "One net on one sheet carries both label types"
+    ],
+    "actions": [
+      "Make the label global where the net really spans sheets",
+      "Rename one of them if they are genuinely different nets"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/same-local-global-label/"
+  },
+  "erc/similar_label_and_power": {
+    "summary": "A label and a power symbol name one rail with different letter case (Vcc vs VCC), leaving two unconnected nets. Retype the label to match exactly.",
+    "causes": [
+      "A rail tied together with a typed label instead of the power symbol",
+      "A power symbol's value was edited and the labels didn't follow"
+    ],
+    "actions": [
+      "Retype the label to the rail's exact spelling",
+      "Rename the net if it genuinely is a separate net"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/similar-label-and-power/"
+  },
+  "erc/similar_labels": {
+    "summary": "Net names are case-sensitive: DATA and Data are two nets that never connect. Retype the odd label to the other's exact spelling to merge them.",
+    "causes": [
+      "One net, retyped with a different case somewhere",
+      "Two genuinely different nets distinguished only by case"
+    ],
+    "actions": [
+      "Retype the odd label to the exact spelling",
+      "Rename one net so they differ by more than case"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/similar-labels/"
+  },
+  "erc/similar_power": {
+    "summary": "Two power symbols name what looks like one rail with different letter case (VCC vs Vcc), so KiCad keeps two separate nets. Rename to one spelling.",
+    "causes": [
+      "One rail, two spellings",
+      "The same rail from two libraries"
+    ],
+    "actions": [
+      "Pick one spelling and rename the odd one out",
+      "Replace stray-library power symbols"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/similar-power/"
+  },
+  "erc/simulation_model_issue": {
+    "summary": "Fires when a symbol's SPICE model fails to load, usually a stale Sim.Library path. Off by default in KiCad 9/10; fix the path or delete the Sim fields.",
+    "causes": [
+      "The model library file moved, or the path is stale",
+      "Sim.Name doesn't match any model in the file",
+      "Half-configured Sim fields left on the symbol"
+    ],
+    "actions": [
+      "Re-point the model at a file that exists",
+      "Remove the Sim fields from symbols that shouldn't simulate",
+      "Use a built-in model instead of a file"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/simulation-model-issue/"
+  },
+  "erc/single_global_label": {
+    "summary": "ERC counts global labels by name; a name that appears once connects nothing. Usually a typo'd or missing counterpart label. Off (Ignore) by default.",
+    "causes": [
+      "The counterpart label has a typo",
+      "The matching label was never placed, or got deleted",
+      "The single use is deliberate"
+    ],
+    "actions": [
+      "Place the matching label, or make the names match",
+      "Change it to a local label"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/single-global-label/"
+  },
+  "erc/stacked_pin_name": {
+    "summary": "A pin number contains brackets but isn't valid stacked-pin notation. Rewrite it as [1-3] or [A1,A2] style, or drop the brackets entirely.",
+    "causes": [
+      "A typo in hand-typed stacked-pin notation",
+      "Brackets in a pin number that was never meant to be a stack"
+    ],
+    "actions": [
+      "Correct the notation",
+      "Let the editor write the notation for you",
+      "Drop the brackets"
+    ],
+    "versions": [
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/stacked-pin-name/"
+  },
+  "erc/unannotated": {
+    "summary": "A symbol still has the placeholder reference (R?, U?). Fix: run Tools → Annotate Schematic. Note: kicad-cli ERC never reports this check.",
+    "causes": [
+      "Annotation was never run (auto-annotation is off)",
+      "Annotation was cleared and not re-run"
+    ],
+    "actions": [
+      "Run the Annotation tool",
+      "Turn auto-annotation on so it stops happening",
+      "Set a single reference by hand"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/unannotated/"
+  },
+  "erc/unconnected_wire_endpoint": {
+    "summary": "A wire end that connects to nothing, usually a leftover stub. Delete or complete it; a net label clears it only if anchored on the free endpoint.",
+    "causes": [
+      "A leftover stub from editing",
+      "The wire stops one grid step short of its target",
+      "A net label sits mid-wire on a stub",
+      "A bus entry with nothing on its wire side"
+    ],
+    "actions": [
+      "Delete the stub or finish the connection",
+      "Anchor the net label on the free endpoint",
+      "Wire the bus entry or remove it"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/unconnected-wire-endpoint/"
+  },
+  "erc/undefined_netclass": {
+    "summary": "A label or directive names a net class the project doesn't define, so it falls back to Default. Define the class in Schematic Setup or fix the typo.",
+    "causes": [
+      "The class name doesn't match any defined net class",
+      "ERC ran without the project file",
+      "An empty Netclass field on KiCad 8.0 through 9.0.3"
+    ],
+    "actions": [
+      "Define the class in Schematic Setup",
+      "Fix the name on the label",
+      "Run ERC with the project file present"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/undefined-netclass/"
+  },
+  "erc/unit_value_mismatch": {
+    "summary": "Units sharing one reference (U1A, U1B) have different Value fields — one physical part can't be both. Make the values match or split the references.",
+    "causes": [
+      "Two different parts were merged under one reference",
+      "One unit's Value was edited and others drifted"
+    ],
+    "actions": [
+      "Set every unit to the same Value",
+      "Split them into separate references"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/unit-value-mismatch/"
+  },
+  "erc/unresolved_variable": {
+    "summary": "A ${VARIABLE} has nothing to resolve to. Define it or fix its spelling in Schematic Setup → Project → Text Variables; definitions live in the .kicad_pro.",
+    "causes": [
+      "The variable is not defined in this project",
+      "The schematic is separated from its project file",
+      "A cross-reference points at a symbol that is gone"
+    ],
+    "actions": [
+      "Define the variable, or fix its name",
+      "Reunite the schematic with its project file",
+      "Repair stale cross-references"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/unresolved-variable/"
+  },
+  "erc/wire_dangling": {
+    "summary": "A run of wires that touches no pin, label, or sheet pin anywhere. Usually a leftover stub or a wire that stops short of its pin; reconnect or delete it.",
+    "causes": [
+      "The wire stops short of the pin it looks connected to",
+      "Leftover segments from moving or deleting parts",
+      "Incomplete context: unannotated symbols, or a sheet opened by itself"
+    ],
+    "actions": [
+      "Reroute or delete the flagged wire",
+      "Annotate, and run ERC from the full project"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-erc-reference/wire-dangling/"
+  },
+  "drc/clearance": {
+    "summary": "Two copper items on different nets are closer than the clearance that applies to them. Move them apart, or correct the rule that set the limit.",
+    "causes": [
+      "The items really are too close",
+      "The limit is larger than you think it is",
+      "The footprint's own pads are closer than the limit"
+    ],
+    "actions": [
+      "Move the two items apart until the gap meets the clearance in the message",
+      "Find out which rule set the limit",
+      "Change the rule at its source"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/clearance/"
+  },
+  "drc/copper_edge_clearance": {
+    "summary": "Copper sits closer to the board outline than the copper-to-edge clearance, 0.5 mm by default. Move it inward, or set the value your fab routs to.",
+    "causes": [
+      "The copper really is too close to the outline",
+      "The clearance is still the 0.5 mm default",
+      "A footprint draws its own lines on Edge.Cuts",
+      "Edge copper is intentional but not marked as such"
+    ],
+    "actions": [
+      "Move the copper away from the edge until the gap meets the clearance in the message",
+      "Set Copper to edge clearance to your fabricator's published value",
+      "Mark intentional edge copper so the check skips it",
+      "Delete Edge.Cuts graphics that do not belong to the board outline"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/copper-edge-clearance/"
+  },
+  "drc/courtyards_overlap": {
+    "summary": "Two footprints' courtyards intersect on the same side of the board. Move one part, or scope a courtyard_clearance rule if the overlap is deliberate.",
+    "causes": [
+      "Two parts are placed too close together",
+      "The overlap is intentional and KiCad has no way to know",
+      "A footprint's courtyard is wrong"
+    ],
+    "actions": [
+      "Move the footprints apart until their courtyards no longer touch",
+      "Allow a deliberate overlap with a scoped custom rule",
+      "Fix the courtyard in the footprint"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/courtyards-overlap/"
+  },
+  "drc/hole_clearance": {
+    "summary": "Copper on another net is closer to a drilled hole than the copper-to-hole clearance (default 0.25 mm). Move it, or set the constraint to your fab's value.",
+    "causes": [
+      "An NPTH mounting or locating hole sits in copper",
+      "A hole of one net really is too close to copper of another",
+      "The constraint is larger than you expect"
+    ],
+    "actions": [
+      "Move the copper or the hole until the gap meets the value in the message",
+      "Scope a custom rule to a hole that is allowed to be close",
+      "Correct the board's copper-to-hole constraint"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/hole-clearance/"
+  },
+  "drc/lib_footprint_issues": {
+    "summary": "The footprint's library nickname, or its name in that library, doesn't resolve through KiCad's library tables. Add the library under that exact nickname.",
+    "causes": [
+      "The project came from another machine without its libraries",
+      "A KiCad major upgrade started with a fresh global table",
+      "The library or the footprint was renamed, moved, or deleted"
+    ],
+    "actions": [
+      "Add or re-enable the library under the exact nickname in the message",
+      "Re-link the footprint to a library you do have",
+      "Put the missing footprint back in its library"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/lib-footprint-issues/"
+  },
+  "drc/lib_footprint_mismatch": {
+    "summary": "The board's saved copy of a footprint differs from the one in the library. Compare them with Inspect → Compare Footprint With Library, then update one side.",
+    "causes": [
+      "The board copy was edited after placement",
+      "The library moved on while the board kept the old copy",
+      "The library id points at a different footprint than you think"
+    ],
+    "actions": [
+      "Compare the two copies, then update the board from the library",
+      "Keep the board edits by saving them into a library you control",
+      "Accept the difference where it is per-instance by design"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/lib-footprint-mismatch/"
+  },
+  "drc/silk_over_copper": {
+    "summary": "A silkscreen item overlaps a solder mask opening, usually a pad or an untented via. Move the silk clear, or fix the footprint that draws it over pads.",
+    "causes": [
+      "A reference designator or label sits on a pad or untented via",
+      "The footprint's own silkscreen crosses its pads",
+      "The mask opening is larger than the copper it exposes"
+    ],
+    "actions": [
+      "Move the silkscreen item out of the mask opening",
+      "Fix the footprint that draws silk through its pads",
+      "Tent the vias the silk crosses"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/silk-over-copper/"
+  },
+  "drc/silk_overlap": {
+    "summary": "Two silkscreen items on the same side touch, usually overlapping text. Move or shrink the text; a scoped silk_clearance rule allows deliberate overlaps.",
+    "causes": [
+      "Reference designators or values crowd each other",
+      "A footprint's silk outline runs into a neighbour's text or outline",
+      "You raised the silkscreen minimum item clearance"
+    ],
+    "actions": [
+      "Move or shrink the colliding text",
+      "Fix the footprint whose outline keeps colliding",
+      "Make deliberate overlaps legal with a scoped custom rule"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/silk-overlap/"
+  },
+  "drc/track_dangling": {
+    "summary": "A track or arc segment ends on nothing: no pad, via, zone fill, or other track at that endpoint. Usually a stub left by rerouting; delete it.",
+    "causes": [
+      "A stub left behind by rerouting",
+      "A route that stops short of its target",
+      "The end depends on a zone fill that no longer reaches it"
+    ],
+    "actions": [
+      "Delete the stubs with Cleanup Tracks & Vias",
+      "Finish the route",
+      "Refill zones before trusting the report"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/track-dangling/"
+  },
+  "drc/unconnected_items": {
+    "summary": "Two items on the same net have no copper path between them. Usually an unrouted connection; if it looks routed, refill zones or find the split.",
+    "causes": [
+      "The connection is not routed yet",
+      "The net is split into an isolated island",
+      "The connection relies on a zone that is stale or did not reach the pad",
+      "A footprint has several pads with the same number and only one is connected"
+    ],
+    "actions": [
+      "Route the missing connection",
+      "Refill zones, then look for the split",
+      "Connect, renumber, or un-net the extra same-numbered pad"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/unconnected-items/"
+  },
+  "drc/via_dangling": {
+    "summary": "Everything the via touches is on one layer, or nothing. Usually a zone that fails to connect (wrong net, stale fill) or a route that stops at the via.",
+    "causes": [
+      "The zone the via should join does not connect to it",
+      "The route stops at the via",
+      "A leftover via from rerouting"
+    ],
+    "actions": [
+      "Connect the via's second layer",
+      "Delete vias that no longer do anything"
+    ],
+    "versions": [
+      "9.0",
+      "10.0"
+    ],
+    "url": "https://pcbkit.com/tools/kicad-drc-reference/via-dangling/"
+  }
+}

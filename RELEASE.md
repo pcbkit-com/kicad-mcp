@@ -1,0 +1,48 @@
+# KiCad MCP release evidence
+
+[Setup](https://pcbkit.com/kicad-mcp/) · [Browse source](https://pcbkit.com/kicad-mcp/source/) · [Comparison](https://pcbkit.com/notes/kicad-mcp-comparison/)
+
+## Claims we can demonstrate
+
+Recordings use macOS, KiCad 10.0.3, saved files and the standard libraries. The [measurements and SHA-256 values](evidence.json) travel with the examples. Run the following with `pcbkit-kicad` in the extracted example folder.
+
+| Question to ask | Command arguments | Observed result |
+|---|---|---|
+| Which version passes ERC while the load is disconnected? | `demo` | Split reports one undriven power input. Flagged and restored report zero. Only restored connects U1.2 and U2.8. |
+| Where does the supply pin go? | `inspect flagged.kicad_sch U2.8` | U2.8 and C1.1 share /+3.3V. U1.2 is on /+3V3. |
+| Can I keep that requirement in CI? | `verify flagged.kicad_sch U2.8=@U1.2` | Exit 1. Substitute restored.kicad_sch for exit 0. A tool failure returns 2. |
+| What else would reconnect? | `preview split.kicad_sch label +3.3V +3V3` | C1.1 and U2.8 move to the net containing R1.1 and U1.2. One ERC finding clears, no component changes. |
+| Does changing R1 alter the wiring? | `preview restored.kicad_sch value R1 470` | R1 changes from 330 to 470 Ω. Zero pin changes. |
+| Which copper features violate the rule? | `review clearance.kicad_pro` | TP3 pad 1 on B and track A on F.Cu are 0.1000 mm apart. Minimum 0.2000 mm. |
+
+These are synthetic teaching circuits. No hardware performance, routing quality, model success rate or comparative speed is measured. The other servers were assessed by reading pinned code. Review the linked revisions and date when updating the article. The separate `check_rail.py` in examples.zip reads KiCad XML using the standard library. See the [guide](README.md) for setup, edit boundaries and the model provider disclosure.
+
+## Rebuild and verify
+
+Install KiCad and its standard libraries for live checks. The offline suite
+also runs without KiCad. Additional guide and board parity fixtures live with
+the site and are skipped in this standalone repository.
+
+```sh
+uv sync --locked --python 3.12
+uv run ruff check
+uv run ruff format --check
+uv run pytest -q -rs
+python3 scripts/assets.py
+uv run python scripts/smoke.py
+```
+
+Run `uv run python scripts/record.py` to regenerate the evidence with KiCad.
+Review changes against the recorded version. The teaching designs in
+`src/pcbkit_kicad/examples` are the complete inputs.
+
+The [installation workflow](.github/workflows/kicad-install.yml) builds one wheel
+on Linux and tests it on Ubuntu x64, Windows x64 and macOS arm64. It registers
+Codex, checks the saved command through a real MCP session, connects Claude Code
+and verifies tool discovery in Cursor CLI. It uses temporary client profiles.
+
+Use `--native` with the smoke script when all three CLIs are installed. Use
+`--without-kicad` to limit the checks to installation and offline functionality.
+The manual workflow can also compare the public HTTPS downloads with the
+built artifacts and verify PyPI and the official MCP Registry after publication.
+A green push check alone establishes no registry listing.

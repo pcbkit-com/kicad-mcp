@@ -1,0 +1,109 @@
+name: KiCad MCP installation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_site:
+        description: Install from the live site even before a PyPI release
+        type: boolean
+        default: false
+      published:
+        description: Verify the live site, PyPI wheel and official MCP Registry listing
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.12
+      - run: uv run --frozen ruff check
+      - run: uv run --frozen ruff format --check
+      - run: uv run --frozen pytest -q -rs
+      - run: python3 scripts/assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kicad-downloads
+          path: dist/downloads/
+          if-no-files-found: error
+
+  install:
+    name: Install and test on ${{ matrix.os }}
+    needs: package
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: "3.11"
+            cursor: linux/x64/agent-cli-package.tar.gz
+            sha: af67770ce88e20bd9271acf9f72f2b734aa8a1b4d2d3b557691358ced1c46343
+          - os: macos-15
+            python: "3.13"
+            cursor: darwin/arm64/agent-cli-package.tar.gz
+            sha: d2b3a158776ff32817672cce28e516bf9a0d0e589c7ee37e93ff5c7cf6f1a9dd
+          - os: windows-2025
+            python: "3.12"
+            cursor: windows/x64/agent-cli-package.zip
+            sha: da84f801731f98867a219aa98735f049268db689df1c160467e36dfa4e58ac85
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kicad-downloads
+          path: downloads
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned client CLIs in temporary directories
+        shell: bash
+        env:
+          CURSOR_PACKAGE: ${{ matrix.cursor }}
+          CURSOR_HASH: ${{ matrix.sha }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/clients" --no-audit --no-fund @openai/codex@0.179.0 @anthropic-ai/claude-code@2.1.353
+          python - <<'PY'
+          import hashlib, os, pathlib, shutil, subprocess
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          package = os.environ["CURSOR_PACKAGE"]
+          archive = temp / pathlib.Path(package).name
+          subprocess.run(["curl", "-fsS", "--retry", "3", "--max-time", "150",
+                          "https://downloads.cursor.com/lab/2026.12.15-99da7c2/" + package, "-o", archive], check=True)
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == os.environ["CURSOR_HASH"]
+          shutil.unpack_archive(archive, temp / "cursor")
+          runner, = (temp / "cursor").rglob("cursor-agent.cmd" if os.name == "nt" else "cursor-agent")
+          with open(os.environ["GITHUB_PATH"], "a") as paths:
+              print(temp / "clients/node_modules/.bin", file=paths)
+              print(runner.parent, file=paths)
+          PY
+      - name: Check CLI, Codex, Claude Code and Cursor with a clean uv install
+        shell: bash
+        env:
+          LIVE_SITE: ${{ inputs.live_site }}
+          PUBLISHED: ${{ inputs.published }}
+          PYTHONUTF8: "1"
+        run: |
+          uv sync --frozen --python "${{ matrix.python }}"
+          flags=()
+          if [[ "$PUBLISHED" = true || "$LIVE_SITE" = true ]]; then flags+=(--public); fi
+          if [[ "$PUBLISHED" = true ]]; then flags+=(--registry); fi
+          uv run --frozen python scripts/smoke.py --dist downloads --without-kicad --native "${flags[@]}"

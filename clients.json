@@ -1,0 +1,10 @@
+{
+  "channel": "wheel",
+  "codex": ["codex", "mcp", "add", "pcbkit-kicad", "--", "pcbkit-kicad", "--root", "$PWD"],
+  "claude": ["claude", "mcp", "add", "--transport", "stdio", "pcbkit-kicad", "--", "pcbkit-kicad", "--root", "$PWD"],
+  "cursor": {
+    "mcpServers": {
+      "pcbkit-kicad": { "command": "pcbkit-kicad", "args": ["--root", "/absolute/path/to/hardware"] }
+    }
+  }
+}
