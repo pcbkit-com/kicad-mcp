@@ -1,0 +1,72 @@
+name: Live KiCad design checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: python3 scripts/assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expected-downloads
+          path: dist/downloads/
+          if-no-files-found: error
+  linux:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: expected-downloads
+          path: dist/downloads
+      - run: docker build -t pcbkit-kicad:test .
+      - run: docker run --rm --network none pcbkit-kicad:test doctor
+      - name: Verify the offline Glama image against the teaching circuits
+        run: |
+          docker run --rm --network none pcbkit-kicad:test demo > result.json
+          jq -e '(.cases.flagged.erc == {}) and (.cases.flagged.connected == false) and (.cases.restored.connected == true)' result.json
+      - name: Install the live wheel and run real KiCad CLI and stdio checks on Linux
+        run: |
+          docker run --rm -v "$PWD:/release:ro" --entrypoint python pcbkit-kicad:test \
+            /release/scripts/smoke.py --public --dist /release/dist/downloads
+  windows:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: expected-downloads
+          path: dist/downloads
+      - name: Install upstream KiCad with the SHA-256 in the WinGet manifest
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'kicad-installer.exe'
+          curl.exe -fSL --retry 3 --max-time 600 https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.3/kicad-10.0.3-x86_64.exe -o $installer
+          if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne 'C2751315F4B8E19239A88F2055F6DBCCEABEC56F5A3FAB726269CEBD04333971') {
+            throw 'KiCad installer hash does not match'
+          }
+          $p = Start-Process $installer -ArgumentList '/S','/allusers' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "KiCad installer exited with $($p.ExitCode)" }
+      - name: Check the KiCad installation and run live tests on Windows
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          uv sync --locked --python 3.12
+          uv run --frozen pcbkit-kicad doctor
+          uv run --frozen python scripts/smoke.py --public --dist dist/downloads
