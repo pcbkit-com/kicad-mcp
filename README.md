@@ -8,7 +8,7 @@ Review saved KiCad files from an MCP client or the terminal. Trace power and sig
 
 ## Start locally
 
-Install KiCad with its standard libraries, Python 3.11+ and [uv](https://docs.astral.sh/uv/). The target is KiCad 9 and 10. The bundled examples were recorded on 10.0.3. Set `KICAD_CLI` to the absolute binary path if the executable is outside PATH and the usual Windows or macOS folders.
+Install KiCad with its standard libraries, Python 3.11+ and [uv](https://docs.astral.sh/uv/). The target is KiCad 9 and 10. The bundled examples were recorded on 10.0.3. KiCad 9.0.2 with the Debian 9.0.2 libraries also reports `lib_symbol_mismatch` warnings for the embedded KiCad 10 symbols. The split and flagged examples fail the pin check on both versions. The restored example passes. Set `KICAD_CLI` to the absolute binary path if the executable is outside PATH and the usual Windows or macOS folders.
 
 Install the release and try the three supply rail examples.
 

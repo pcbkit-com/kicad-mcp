@@ -15,8 +15,12 @@ except ValueError:
 def test_demo():
     out = Tools(EXAMPLES).demo()
     cases = out["cases"]
-    assert cases["split"]["erc"] == {"power_pin_not_driven": 1}
-    assert cases["flagged"]["erc"] == cases["restored"]["erc"] == {}
+    expected = {"split": {"power_pin_not_driven": 1}, "flagged": {}, "restored": {}}
+    if out["kicad"].startswith("9.") and "lib_symbol_mismatch" in cases["flagged"]["erc"]:
+        for name, count in (("split", 6), ("flagged", 7), ("restored", 6)):
+            expected[name]["lib_symbol_mismatch"] = count
+    for name, report in expected.items():
+        assert cases[name]["erc"] == report
     for name, row in cases.items():
         assert row["connected"] == (name == "restored")
         assert bool(row["advisories"]) == (name != "restored")

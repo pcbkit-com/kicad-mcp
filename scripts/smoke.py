@@ -45,7 +45,13 @@ async def test_session(exe, args, live):
             return
         review = await session.call_tool("kicad_review", {"file": "flagged.kicad_sch"})
         assert not review.isError, review.content
-        assert review.structuredContent["erc"]["counts"] == {}
+        erc = review.structuredContent["erc"]
+        # Debian KiCad 9 ships older library definitions than the embedded KiCad 10 symbols.
+        if erc["version"].startswith("9.") and erc["by_type"]:
+            assert erc["by_type"] == {"lib_symbol_mismatch": 7}, erc
+            assert erc["counts"] == {"warning": 7}, erc
+        else:
+            assert erc["counts"] == {}, erc
         warning = review.structuredContent["connectivity"]["advisories"][0]
         assert warning["outputs"] == ["U1.2"] and warning["inputs"] == ["U2.8"]
         result = await session.call_tool(

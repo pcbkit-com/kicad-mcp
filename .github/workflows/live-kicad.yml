@@ -40,7 +40,12 @@ jobs:
         run: |
           docker run --rm --network none pcbkit-kicad:test demo > result.json
           cat result.json
-          jq -e '(.cases.flagged.erc == {}) and (.cases.flagged.connected == false) and (.cases.restored.connected == true)' result.json
+          jq -e '
+            .cases.split.erc == {"power_pin_not_driven":1,"lib_symbol_mismatch":6} and
+            .cases.flagged.erc == {"lib_symbol_mismatch":7} and
+            .cases.restored.erc == {"lib_symbol_mismatch":6} and
+            (.cases.split.connected == false) and (.cases.flagged.connected == false) and
+            .cases.restored.connected' result.json
       - name: Install the wheel and run real KiCad CLI and stdio checks on Linux
         run: |
           docker run --rm -v "$PWD:/release:ro" --entrypoint python pcbkit-kicad:test \
