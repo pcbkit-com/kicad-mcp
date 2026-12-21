@@ -181,3 +181,39 @@ def test_demo_uses_kicad_9_power_syntax():
         design = (EXAMPLES / f"{case}.kicad_sch").read_text()
         assert "(power global)" not in design
         assert "(power)" in design
+
+
+def test_cli_health_and_errors(tmp_path, monkeypatch, capsys):
+    import sys
+
+    from pcbkit_kicad import __version__, cli
+
+    def run(*args):
+        monkeypatch.setattr(sys, "argv", ["pcbkit-kicad", "--root", str(tmp_path), *args])
+        return cli.main()
+
+    with pytest.raises(SystemExit) as exit_code:
+        run("--version")
+    assert exit_code.value.code == 0 and capsys.readouterr().out.strip() == f"pcbkit-kicad {__version__}"
+    monkeypatch.setattr(kicad, "run", lambda *_: "8.0.9")
+    monkeypatch.setattr(kicad, "executable", lambda: "example")
+    assert run("doctor") == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["pcbkit_kicad"] == __version__ and report["target_version"] is False
+    monkeypatch.setattr(kicad, "run", lambda *_: "10.0.3")
+    assert run("doctor") == 0
+    assert json.loads(capsys.readouterr().out)["target_version"]
+    for invalid in ["U1.2=", "=SDA", "U1.2=@", "missing"]:
+        assert run("verify", "top.kicad_sch", invalid) == 2
+        assert "REF.PIN" in json.loads(capsys.readouterr().err)["error"]
+
+
+def test_interactive_help(monkeypatch, capsys):
+    import sys
+
+    from pcbkit_kicad import cli
+
+    monkeypatch.setattr(sys, "argv", ["pcbkit-kicad"])
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    assert cli.main() == 0
+    assert "doctor" in capsys.readouterr().out

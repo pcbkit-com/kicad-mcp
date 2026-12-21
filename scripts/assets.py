@@ -95,5 +95,9 @@ with tempfile.TemporaryDirectory() as tmp:
         newline="\n",
     )
     target.mkdir(parents=True, exist_ok=True)
+    # Remove only obsolete wheels generated here. Keep old install URLs via site redirects.
+    for old in target.glob("pcbkit_kicad-*-py3-none-any.whl"):
+        if old.name != wheel:
+            old.unlink()
     for name in [*public, "SHA256SUMS.txt"]:
         shutil.copyfile(build / name, target / name)

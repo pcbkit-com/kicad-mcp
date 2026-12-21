@@ -34,7 +34,7 @@ async def test_session(exe, args, live):
     params = StdioServerParameters(command=str(exe), args=args)
     async with stdio_client(params) as (r, w), ClientSession(r, w) as session:
         hello = await session.initialize()
-        assert hello.serverInfo.name == NAME
+        assert hello.serverInfo.name == NAME and hello.serverInfo.version == VERSION, hello.serverInfo
         listed = (await session.list_tools()).tools
         assert {t.name for t in listed} == TOOLS and all(t.annotations.readOnlyHint for t in listed)
         projects = await session.call_tool("kicad_projects", {})
@@ -92,6 +92,11 @@ def check_clients(folder, exe, native, live):
         assert result.returncode == 0, (args[0], result.stderr, result.stdout)
         return result.stdout
 
+    config = json.loads(subprocess.check_output([str(exe), "config"], cwd=folder))
+    generated = config["mcpServers"][NAME]
+    assert Path(generated["command"]).is_absolute() and Path(generated["command"]).samefile(exe)
+    assert generated["args"] == ["--root", str(folder)]
+    asyncio.run(test_session(generated["command"], generated["args"], False))
     config = json.loads(
         json.dumps(CLIENTS["cursor"]).replace("/absolute/path/to/hardware", folder.as_posix())
     )
@@ -159,7 +164,7 @@ def check_files(dist, public, registry):
             assert examples.read(name) == wheel.read("pcbkit_kicad/examples/" + name)
 
 
-def install(dist, source, native, live):
+def install(dist, source, native, live, *, candidate=False):
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d).resolve() / "KiCad examples"
         with ZipFile(dist / "examples.zip") as archive:
@@ -170,11 +175,25 @@ def install(dist, source, native, live):
             "UV_TOOL_BIN_DIR": str(folder.parent / "bin"),
             "UV_NO_CACHE": "1",
         }
-        subprocess.run(
-            ["uv", "tool", "install", "--python", sys.executable, source], cwd=d, env=env, check=True
-        )
+
+        def tool(*args):
+            subprocess.run(["uv", "tool", *args], cwd=d, env=env, check=True)
+
+        if source == NAME:
+            # Migrate the original pinned PyPI installation with the exact website command.
+            tool("install", "--python", sys.executable, f"{NAME}==0.1.1")
+            assert b"0.1.1" in subprocess.check_output(["uv", "tool", "list"], env=env, cwd=d)
+            if candidate:
+                # Before publication only, also let uv resolve the new local wheel.
+                env["UV_FIND_LINKS"] = dist.as_uri()
+            tool("install", "--upgrade", NAME)
+            print("Upgraded the pinned 0.1.1 installation to", VERSION)
+        else:
+            tool("install", "--python", sys.executable, source)
         exe = folder.parent / "bin" / (NAME + ".exe" if sys.platform == "win32" else NAME)
         assert {f.stem for f in exe.parent.iterdir()} == {NAME}
+        version = subprocess.check_output([str(exe), "--version"], cwd=d, text=True)
+        assert version.strip() == f"{NAME} {VERSION}", version
         cases = [
             (["projects"], 0),
             (["explain", "erc", "power_pin_not_driven"], 0),
@@ -193,6 +212,8 @@ def install(dist, source, native, live):
             assert p.returncode == code, (cmd, p.stderr)
             result = json.loads(p.stderr if code == 2 else p.stdout)
             assert isinstance(result, dict)
+            if cmd == ["doctor"]:
+                assert result["pcbkit_kicad"] == VERSION and result["target_version"]
         check_clients(folder, exe, native, live)
         if source == f"{NAME}=={VERSION}":
             # Check the registry's uvx launch path in addition to uv tool install.
@@ -221,3 +242,5 @@ if __name__ == "__main__":
     install(dist, URL + WHEEL if args.public else str(dist / WHEEL), args.native, not args.without_kicad)
     if registry:
         install(dist, f"{NAME}=={VERSION}", args.native, not args.without_kicad)
+    if registry or args.native:
+        install(dist, NAME, args.native, not args.without_kicad, candidate=not registry)

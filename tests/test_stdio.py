@@ -5,6 +5,7 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from pcbkit_kicad import __version__
 from pcbkit_kicad.tools import EXAMPLES, READ, WRITE
 
 
@@ -18,7 +19,8 @@ def test_stdio():
             stdio_client(StdioServerParameters(command=str(exe), args=args)) as (r, w),
             ClientSession(r, w) as session,
         ):
-            await session.initialize()
+            hello = await session.initialize()
+            assert hello.serverInfo.version == __version__
             tools = (await session.list_tools()).tools
             assert {t.name for t in tools} == {"kicad_" + n for n in READ + (WRITE if write else ())}
             assert all(t.annotations.readOnlyHint == (t.name[6:] in READ) for t in tools)

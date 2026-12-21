@@ -13,12 +13,15 @@ Install KiCad with its standard libraries, Python 3.11+ and [uv](https://docs.as
 Install the release and try the three supply rail examples.
 
 ```sh
-uv tool install https://pcbkit.com/kicad-mcp/downloads/pcbkit_kicad-0.1.1-py3-none-any.whl
+uv tool install --upgrade pcbkit-kicad
+pcbkit-kicad --version
 pcbkit-kicad doctor
 pcbkit-kicad demo
 ```
 
-From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.1-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
+The first command also upgrades a previous pinned or direct wheel install. Close running MCP clients before updating, then reopen them. Existing registrations that use `pcbkit-kicad` keep working. For reproducible CI, use `uv tool install pcbkit-kicad==0.1.2`. For a one-off trial, use `uvx pcbkit-kicad@0.1.2 demo`. A Git commit does not update a local installation.
+
+From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.2-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
 
 The `pcbkit` command is reserved for the separate ESP32 firmware runner.
 
@@ -29,7 +32,7 @@ codex mcp add pcbkit-kicad -- pcbkit-kicad --root "/absolute/path/to/hardware"
 claude mcp add --transport stdio pcbkit-kicad -- pcbkit-kicad --root "/absolute/path/to/hardware"
 ```
 
-For Cursor or another JSON client, merge this entry into the MCP configuration.
+For Cursor, run `pcbkit-kicad config` in your trusted project folder. Merge the generated entry into `.cursor/mcp.json`. This prints absolute paths and leaves your files alone. It also works when the GUI does not inherit your shell PATH. Alternatively, adapt this example for a JSON client.
 
 ```json
 {"mcpServers":{"pcbkit-kicad":{"command":"pcbkit-kicad","args":["--root","/absolute/path/to/hardware"]}}}
@@ -54,11 +57,11 @@ pcbkit-kicad preview restored.kicad_sch value R1 470
 pcbkit-kicad review clearance.kicad_pro
 ```
 
-Each CLI command also has an MCP tool with the prefix `kicad_`. Inspect without a query to list components, with a reference to list its exported pins, or with a net name or pin to see its endpoints. Review, inspect and compare accept `--offset` and `--limit` (1–200). Review counts include every page. Warnings, excluded violations, ignored rules and heuristic advisories are separate. Review the project file for both ERC and DRC, the board for DRC and parity with a same-name schematic, or the schematic for ERC and connectivity. Zones are refilled on a copy. Existing project rules are preserved.
+Each review command above also has an MCP tool with the prefix `kicad_`. Inspect without a query to list components, with a reference to list its exported pins, or with a net name or pin to see its endpoints. Review, inspect and compare accept `--offset` and `--limit` (1–200). Review counts include every page. Warnings, excluded violations, ignored rules and heuristic advisories are separate. Review the project file for both ERC and DRC, the board for DRC and parity with a same-name schematic, or the schematic for ERC and connectivity. Zones are refilled on a copy. Existing project rules are preserved.
 
 Use `verify` with physical pin numbers and exact KiCad net names, including sheet prefixes. For example, pass `{"expected":{"U1.5":"/SDA","U2.8":"@U1.2"}}` along with the file to test a firmware assumption and a same-net constraint. Unknown and unconnected pins fail. The tool does not parse source code or infer what a circuit should do. Compare two saved checkouts by reference and pin number. Annotations and net renames count as changes. Geometry is outside the comparison.
 
-CLI output is JSON. Exit 1 means a failed expectation, a KiCad error, ambiguous root annotations, conflicting bus definitions across sheets or a blocked preview. These annotation and bus checks also block tracing and edits, including when KiCad reports no error. Individual KiCad diagnostics vary by version. Exit 2 means an invocation or evaluation failure. Explicitly run verify in CI for connections you require. A clean review alone cannot establish that a device will work.
+CLI output is JSON. Exit 1 means a failed expectation, a KiCad error, ambiguous root annotations, conflicting bus definitions across sheets or a blocked preview. These annotation and bus checks also block tracing and edits, including when KiCad reports no error. Individual KiCad diagnostics vary by version. Exit 2 means an invocation or evaluation failure, including an unsupported KiCad version reported by `doctor`. Explicitly run verify in CI for connections you require. A clean review alone cannot establish that a device will work.
 
 ## Controlled edits
 

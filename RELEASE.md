@@ -4,16 +4,17 @@
 
 ## Install from PyPI
 
-With KiCad, its standard libraries and uv installed, run the pinned release
+With KiCad, its standard libraries and uv installed, install or update the latest stable version
 or try it without a permanent installation.
 
 ```sh
-uv tool install pcbkit-kicad==0.1.1
+uv tool install --upgrade pcbkit-kicad
+pcbkit-kicad --version
 pcbkit-kicad doctor
-uvx pcbkit-kicad@0.1.1 demo
+uvx pcbkit-kicad@0.1.2 demo
 ```
 
-[Python package](https://pypi.org/project/pcbkit-kicad/0.1.1/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
+[Python package](https://pypi.org/project/pcbkit-kicad/0.1.2/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
 
 ## Claims we can demonstrate
 
@@ -52,7 +53,7 @@ Review changes against the recorded version. The teaching designs in
 The [installation workflow](.github/workflows/kicad-install.yml) builds one wheel
 on Linux and tests it on Ubuntu x64, Windows x64 and macOS arm64. It registers
 Codex, checks the saved command through a real MCP session, connects Claude Code
-and verifies tool discovery in Cursor CLI. It uses temporary client profiles.
+and verifies tool discovery in Cursor CLI. It uses temporary client profiles. Published checks also upgrade an actual pinned 0.1.1 installation and verify the new CLI version and MCP handshake. Existing users choose when to upgrade and restart their client. Git pushes only run tests. Tagged releases and the package registries are promoted separately after the release checks pass.
 
 Use `--native` with the smoke script when all three CLIs are installed. Use
 `--without-kicad` to limit the checks to installation and offline functionality.

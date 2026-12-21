@@ -4,13 +4,13 @@
   "title": "KiCad MCP by pcbkit",
   "description": "Review KiCad projects, trace pins, check expected connections and preview verified schematic edits.",
   "websiteUrl": "https://pcbkit.com/kicad-mcp/",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": { "url": "https://github.com/pcbkit-com/kicad-mcp", "source": "github" },
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "pcbkit-kicad",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "packageArguments": [

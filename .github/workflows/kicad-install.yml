@@ -1,6 +1,8 @@
 name: KiCad MCP installation
 
 on:
+  schedule:
+    - cron: "23 9 * * 2"
   push:
     branches: [main]
   pull_request:
@@ -50,7 +52,7 @@ jobs:
   install:
     name: Install and test on ${{ matrix.os }}
     needs: package
-    timeout-minutes: 15
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -112,7 +114,7 @@ jobs:
         shell: bash
         env:
           LIVE_SITE: ${{ inputs.live_site }}
-          PUBLISHED: ${{ inputs.published }}
+          PUBLISHED: ${{ inputs.published || github.event_name == 'schedule' }}
           PYTHONUTF8: "1"
         run: |
           uv sync --frozen --python "${{ matrix.python }}"

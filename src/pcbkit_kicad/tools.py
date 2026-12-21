@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import Any, Literal
 
-from . import edits, kicad
+from . import __version__, edits, kicad
 from .graph import Graph, delta, page
 from .kicad import PCB, PRO, SCH, snapshot
 from .review import GUIDES, review
@@ -28,6 +28,7 @@ class Tools:
         """Check KiCad installation, version, project root and write permission."""
         version = kicad.run("version")
         return {
+            "pcbkit_kicad": __version__,
             "kicad": version,
             "cli": kicad.executable(),
             "root": str(self.root),
@@ -167,6 +168,8 @@ def server(tools: Tools):
             "Show changed endpoints, merges and ERC results and get confirmation before applying or undoing."
         ),
     )
+    # FastMCP 1.x otherwise reports the SDK version in the initialization handshake.
+    app._mcp_server.version = __version__
     for name in READ + (WRITE if tools.allow_write else ()):
         app.add_tool(
             getattr(tools, name),
