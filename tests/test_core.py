@@ -217,3 +217,45 @@ def test_interactive_help(monkeypatch, capsys):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     assert cli.main() == 0
     assert "doctor" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("refill", [False, True])
+def test_board_review_uses_supported_zone_flags(tmp_path, monkeypatch, refill):
+    from pcbkit_kicad.review import review
+
+    board = tmp_path / "test.kicad_pcb"
+    board.touch()
+    help_text = "pcb drc [--format FORMAT]" + (" [--refill-zones]" if refill else "")
+
+    def help_command(*args):
+        assert args == ("pcb", "drc", "--help")
+        return help_text
+
+    def export(path, *args):
+        assert path == board and args[:2] == ("pcb", "drc")
+        assert ("--refill-zones" in args) == refill
+        return b'{"kicad_version":"test","violations":[],"unconnected_items":[]}'
+
+    monkeypatch.setattr(kicad, "run", help_command)
+    monkeypatch.setattr(kicad, "export", export)
+    drc = review(board, 0, 10)["drc"]
+    assert drc["zones_refilled"] is refill
+    assert ("zone_warning" in drc) != refill
+
+
+def test_relative_launcher_without_path(tmp_path, monkeypatch, capsys):
+    import sys
+
+    from pcbkit_kicad import cli
+
+    monkeypatch.chdir(tmp_path)
+    folder = tmp_path / "tool bin"
+    folder.mkdir()
+    exe = folder / ("pcbkit-kicad.exe" if sys.platform == "win32" else "pcbkit-kicad")
+    exe.touch()
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setattr(sys, "argv", [str(exe.relative_to(tmp_path)), "config"])
+    assert cli.main() == 0
+    launch = json.loads(capsys.readouterr().out)["mcpServers"]["pcbkit-kicad"]
+    assert kicad.Path(launch["command"]).samefile(exe)
+    assert kicad.Path(launch["command"]).is_absolute()

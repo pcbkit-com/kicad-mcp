@@ -11,10 +11,10 @@ or try it without a permanent installation.
 uv tool install --upgrade pcbkit-kicad
 pcbkit-kicad --version
 pcbkit-kicad doctor
-uvx pcbkit-kicad@0.1.2 demo
+uvx pcbkit-kicad@0.1.3 demo
 ```
 
-[Python package](https://pypi.org/project/pcbkit-kicad/0.1.2/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
+[Python package](https://pypi.org/project/pcbkit-kicad/0.1.3/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
 
 ## Claims we can demonstrate
 

@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "pcbkit-kicad",
   "display_name": "KiCad MCP by pcbkit",
-  "version": "0.1.2-mcpb.1",
+  "version": "0.1.3-mcpb.1",
   "description": "Run local KiCad checks, trace pins, compare revisions and preview schematic edits.",
   "author": {"name": "pcbkit contributors", "url": "https://pcbkit.com/"},
   "repository": {"type": "git", "url": "https://github.com/pcbkit-com/kicad-mcp"},

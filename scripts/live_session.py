@@ -45,7 +45,10 @@ async def check(root: Path, writes: bool):
             assert (await call("inspect", file=flagged, query="U2.8"))["net"] == "/+3.3V"
             assert not (await call("verify", file=flagged, expected=EXPECTED))["passed"]
             board = await call("review", file="clearance.kicad_pro")
-            assert board["drc"]["by_type"]["clearance"] == 1
+            drc = board["drc"]
+            assert drc["by_type"]["clearance"] == 1
+            assert drc["zones_refilled"] == drc["version"].startswith("10.")
+            assert ("zone_warning" in drc) != drc["zones_refilled"]
             diff = await call("compare", before=EDIT["file"], after="restored.kicad_sch")
             assert diff["pins"]["total"] == 2
             assert (await call("preview", **EDIT))["approval"]
