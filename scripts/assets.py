@@ -59,6 +59,12 @@ source = {
     },
 }
 
+# The standalone source ZIP defaults to testing the bundled wheel. Promoting the
+# website to PyPI must not change a release archive or its published checksum.
+source["clients.json"] = re.sub(
+    rb'("channel"\s*:\s*)"registry"', rb'\1"wheel"', source["clients.json"], count=1
+)
+
 
 def archive(path, contents):
     with ZipFile(path, "w") as z:

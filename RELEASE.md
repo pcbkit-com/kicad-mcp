@@ -2,6 +2,19 @@
 
 [Setup](https://pcbkit.com/kicad-mcp/) · [Browse source](https://pcbkit.com/kicad-mcp/source/) · [Comparison](https://pcbkit.com/notes/kicad-mcp-comparison/)
 
+## Install from PyPI
+
+With KiCad, its standard libraries and uv installed, run the pinned release
+or try it without a permanent installation.
+
+```sh
+uv tool install pcbkit-kicad==0.1.1
+pcbkit-kicad doctor
+uvx pcbkit-kicad@0.1.1 demo
+```
+
+[Python package](https://pypi.org/project/pcbkit-kicad/0.1.1/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.pcbkit%2Fkicad/versions/latest) · [Glama tool schema](https://glama.ai/mcp/servers/pcbkit-com/kicad-mcp/schema)
+
 ## Claims we can demonstrate
 
 Recordings use macOS, KiCad 10.0.3, saved files and the standard libraries. The [measurements and SHA-256 values](evidence.json) travel with the examples. Run the following with `pcbkit-kicad` in the extracted example folder.
@@ -43,9 +56,11 @@ and verifies tool discovery in Cursor CLI. It uses temporary client profiles.
 
 Use `--native` with the smoke script when all three CLIs are installed. Use
 `--without-kicad` to limit the checks to installation and offline functionality.
-The manual workflow can also compare the public HTTPS downloads with the
-built artifacts and verify PyPI and the official MCP Registry after publication.
-A green push check alone establishes no registry listing.
+When the channel in clients.json is `registry`, CI also checks the live PyPI
+wheel and the official MCP Registry record, installs from PyPI and starts a
+session with uvx. Use the manual published workflow to check the public HTTPS
+downloads too. The source ZIP defaults to a local wheel check so its checksum
+stays the same after publication. Pass `--registry` to check both paths.
 
 ## Desktop extension
 
