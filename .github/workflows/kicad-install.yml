@@ -32,6 +32,15 @@ jobs:
       - run: uv run --frozen ruff format --check
       - run: uv run --frozen pytest -q -rs
       - run: python3 scripts/assets.py
+      - run: npx --yes @anthropic-ai/mcpb@2.1.2 validate desktop/manifest.json
+      - run: uv run --frozen python scripts/bundle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: |
+            dist/*.mcpb
+            dist/server.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: kicad-downloads
@@ -66,7 +75,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: kicad-downloads
-          path: downloads
+          path: dist/downloads
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop
+          path: expected
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-python@v5
         with:
@@ -103,7 +116,9 @@ jobs:
           PYTHONUTF8: "1"
         run: |
           uv sync --frozen --python "${{ matrix.python }}"
+          uv run --frozen python scripts/bundle.py --test
+          cmp expected/*.mcpb dist/*.mcpb
           flags=()
           if [[ "$PUBLISHED" = true || "$LIVE_SITE" = true ]]; then flags+=(--public); fi
           if [[ "$PUBLISHED" = true ]]; then flags+=(--registry); fi
-          uv run --frozen python scripts/smoke.py --dist downloads --without-kicad --native "${flags[@]}"
+          uv run --frozen python scripts/smoke.py --dist dist/downloads --without-kicad --native "${flags[@]}"

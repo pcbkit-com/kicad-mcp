@@ -13,12 +13,12 @@ Install KiCad with its standard libraries, Python 3.11+ and [uv](https://docs.as
 Install the release and try the three supply rail examples.
 
 ```sh
-uv tool install https://pcbkit.com/kicad-mcp/downloads/pcbkit_kicad-0.1.0-py3-none-any.whl
+uv tool install https://pcbkit.com/kicad-mcp/downloads/pcbkit_kicad-0.1.1-py3-none-any.whl
 pcbkit-kicad doctor
 pcbkit-kicad demo
 ```
 
-From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.0-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
+From this source directory, run `uv sync --frozen`, then `uv run pcbkit-kicad doctor` and `uv run pcbkit-kicad demo`. To use the CLI anywhere, run `uv tool install .` or `uv tool install /path/to/pcbkit_kicad-0.1.1-py3-none-any.whl` with the downloaded wheel. If the command is missing, run `uv tool update-shell`, reopen the terminal and restart your client. GUI clients can use the absolute executable path from `uv tool dir --bin`. On Windows use `pcbkit-kicad.exe` and forward slashes in JSON paths.
 
 The `pcbkit` command is reserved for the separate ESP32 firmware runner.
 

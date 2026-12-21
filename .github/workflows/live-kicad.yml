@@ -1,6 +1,11 @@
 name: Live KiCad design checks
 on:
   workflow_dispatch:
+    inputs:
+      public:
+        type: boolean
+        default: true
+        description: Install from pcbkit.com and verify every served artifact
 permissions:
   contents: read
 jobs:
@@ -34,11 +39,12 @@ jobs:
       - name: Verify the offline Glama image against the teaching circuits
         run: |
           docker run --rm --network none pcbkit-kicad:test demo > result.json
+          cat result.json
           jq -e '(.cases.flagged.erc == {}) and (.cases.flagged.connected == false) and (.cases.restored.connected == true)' result.json
-      - name: Install the live wheel and run real KiCad CLI and stdio checks on Linux
+      - name: Install the wheel and run real KiCad CLI and stdio checks on Linux
         run: |
           docker run --rm -v "$PWD:/release:ro" --entrypoint python pcbkit-kicad:test \
-            /release/scripts/smoke.py --public --dist /release/dist/downloads
+            /release/scripts/smoke.py ${{ inputs.public && '--public' || '' }} --dist /release/dist/downloads
   windows:
     needs: package
     runs-on: windows-2025
@@ -68,5 +74,10 @@ jobs:
           PYTHONUTF8: "1"
         run: |
           uv sync --locked --python 3.12
+          $profiles = Join-Path $env:APPDATA 'kicad/10.0'
+          New-Item -ItemType Directory -Path $profiles -Force | Out-Null
+          Copy-Item "$env:ProgramFiles/KiCad/10.0/share/kicad/template/*-lib-table" $profiles
           uv run --frozen pcbkit-kicad doctor
-          uv run --frozen python scripts/smoke.py --public --dist dist/downloads
+          uv run --frozen pcbkit-kicad demo
+          if ($LASTEXITCODE -ne 0) { throw 'KiCad demo failed' }
+          uv run --frozen python scripts/smoke.py ${{ inputs.public && '--public' || '' }} --dist dist/downloads

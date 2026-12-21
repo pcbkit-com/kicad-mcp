@@ -160,8 +160,8 @@
   "sha256": {
     "clearance.kicad_pcb": "3d5fc60b8e28354379afbc9f9f7ba9b0e4f87c6a5ebff04135801bf2366e87bc",
     "clearance.kicad_pro": "2654a617738eb5376dc367dd7b78b8789507735a983d721afbb51dd3010774de",
-    "flagged.kicad_sch": "5dcb88cacb4e4db34ede00d0b3e6bfef8c4276dfb6f6e78c11fd432fe16ef468",
-    "restored.kicad_sch": "efc3769fe2048a01dac73a787bfa96c74d64b73aabcece22bb5b7aea9c9ee5e6",
-    "split.kicad_sch": "523af0b91694229507fa8bff27bedcd10c4ad73ecdf097e367bbb9c0528d0d4f"
+    "flagged.kicad_sch": "0ef513ba31fb7eed9151846b157dd9c3fff7d798361038cec483be2d1329f7f6",
+    "restored.kicad_sch": "7e1e98325af323dbaa4fe24d7e4ef42558c93af905a241eb2648d348f367a32f",
+    "split.kicad_sch": "fb8b51a0b25df0b7772981c89efa0af02e909454ed0ce6d14acbf028fb16799e"
   }
 }

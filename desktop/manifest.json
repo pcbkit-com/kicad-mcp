@@ -1,0 +1,34 @@
+{
+  "manifest_version": "0.4",
+  "name": "pcbkit-kicad",
+  "display_name": "KiCad MCP by pcbkit",
+  "version": "0.1.1-mcpb.1",
+  "description": "Run local KiCad checks, trace pins, compare revisions and preview schematic edits.",
+  "author": {"name": "pcbkit contributors", "url": "https://pcbkit.com/"},
+  "repository": {"type": "git", "url": "https://github.com/pcbkit-com/kicad-mcp"},
+  "homepage": "https://pcbkit.com/kicad-mcp/",
+  "documentation": "https://pcbkit.com/kicad-mcp/#setup",
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "launch.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "--frozen", "--no-dev", "launch.py", "--root", "${user_config.root}"]
+    }
+  },
+  "user_config": {
+    "root": {
+      "type": "directory",
+      "title": "KiCad project folder",
+      "description": "Choose a trusted directory with saved KiCad projects. Keep unrelated files outside it.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {"python": ">=3.11"}
+  },
+  "tools_generated": true,
+  "keywords": ["kicad", "pcb", "schematic", "erc", "drc"]
+}

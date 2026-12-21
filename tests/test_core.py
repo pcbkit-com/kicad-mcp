@@ -6,7 +6,7 @@ from pcbkit_kicad import edits, kicad
 from pcbkit_kicad.graph import Graph, delta
 from pcbkit_kicad.review import summarize
 from pcbkit_kicad.schematic import patch, sheet_names
-from pcbkit_kicad.tools import Tools
+from pcbkit_kicad.tools import EXAMPLES, Tools
 
 RAW = b'(kicad_sch\r\n(lib_symbols (symbol "R" (property "Value" "100"))) (symbol (property "Reference" "R1") (property "Value" "100")) (label "A") (label "A") (global_label "A"))\r\n'
 
@@ -174,3 +174,10 @@ def test_unrelated_edits(tmp_path):
     child.write_text('(kicad_sch (bus_alias "DATA" (members "MISO" "SCLK")))')
     with pytest.raises(ValueError, match="bus"):
         Tools(root).verify("root.kicad_sch", {"U1.2": "@U2.8"})
+
+
+def test_demo_uses_kicad_9_power_syntax():
+    for case in ("split", "flagged", "restored"):
+        design = (EXAMPLES / f"{case}.kicad_sch").read_text()
+        assert "(power global)" not in design
+        assert "(power)" in design

@@ -1,6 +1,6 @@
 [project]
 name = "pcbkit-kicad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local KiCad design review, pin-level checks and verified schematic edits for MCP and the command line"
 readme = "README.md"
 license = "MIT"

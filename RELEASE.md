@@ -46,3 +46,21 @@ Use `--native` with the smoke script when all three CLIs are installed. Use
 The manual workflow can also compare the public HTTPS downloads with the
 built artifacts and verify PyPI and the official MCP Registry after publication.
 A green push check alone establishes no registry listing.
+
+## Desktop extension
+
+The UV-runtime MCPB is a prerelease built from the same Python files as the wheel.
+Use a client supporting MCPB 0.4 with UV. Install KiCad and its libraries first,
+then open the bundle and select one trusted project directory. The extension
+always starts read-only. Its first launch downloads locked Python dependencies.
+
+To reproduce it, run `python3 scripts/assets.py`, then `uv run python scripts/bundle.py --test`.
+Use `--live` to exercise KiCad as well. Compare the SHA-256 with the corresponding
+release's server.json before installation. The extension is unsigned.
+
+## Container
+
+Build the Glama image with `docker build -t pcbkit-kicad .`. Run the built-in
+examples with `docker run --rm --network none pcbkit-kicad demo`. To serve
+saved files, use `docker run --rm -i --network none -v "$PWD:/home/reviewer/projects:ro" pcbkit-kicad`.
+The container runs as a non-root user and includes the Debian KiCad libraries.
